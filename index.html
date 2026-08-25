@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لعبة سباق Audi R8</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- القائمة الرئيسية -->
+        <div id="mainMenu" class="menu active">
+            <div class="menu-content">
+                <h1 class="game-title">🏎️ AUDI R8 RACING</h1>
+                <div class="menu-buttons">
+                    <button class="btn btn-primary" onclick="startGame()">ابدأ اللعبة</button>
+                    <button class="btn btn-secondary" onclick="showLevelSelect()">اختر مستوى</button>
+                    <button class="btn btn-secondary" onclick="showSettings()">الإعدادات</button>
+                    <button class="btn btn-secondary" onclick="showCredits()">التعليمات</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- اختيار المستويات -->
+        <div id="levelSelect" class="menu">
+            <div class="menu-content">
+                <h1>اختر المستوى</h1>
+                <div class="level-grid">
+                    <button class="level-btn" onclick="loadLevel(1)">
+                        <span class="level-icon">❄️</span>
+                        <span class="level-name">الطريق الثلجي</span>
+                    </button>
+                    <button class="level-btn" onclick="loadLevel(2)">
+                        <span class="level-icon">⛰️</span>
+                        <span class="level-name">الطريق الجبلي</span>
+                    </button>
+                    <button class="level-btn" onclick="loadLevel(3)">
+                        <span class="level-icon">🏜️</span>
+                        <span class="level-name">الطريق الصحراوي</span>
+                    </button>
+                    <button class="level-btn" onclick="loadLevel(4)">
+                        <span class="level-icon">🏙️</span>
+                        <span class="level-name">طريق المدينة</span>
+                    </button>
+                    <button class="level-btn" onclick="loadLevel(5)">
+                        <span class="level-icon">🌌</span>
+                        <span class="level-name">ساحة الحرب</span>
+                    </button>
+                </div>
+                <button class="btn btn-secondary" onclick="backToMenu()">العودة للقائمة</button>
+            </div>
+        </div>
+
+        <!-- شاشة التعليمات -->
+        <div id="instructions" class="menu">
+            <div class="menu-content">
+                <h1>كيفية اللعب</h1>
+                <div class="instructions-text">
+                    <h3>🎮 أزرار التحكم:</h3>
+                    <p><strong>← الزر الأيسر:</strong> قفز / العودة للخلف</p>
+                    <p><strong>الزر الأيمن →:</strong> التقدم للأمام</p>
+                    <p><strong>مفتاح الفراغ:</strong> إطلاق النار</p>
+                    <p><strong>E:</strong> استخدام القدرات الخاصة</p>
+                    
+                    <h3>🎯 الأهداف:</h3>
+                    <p>• تدمير جميع الأعداء والوصول لنهاية المستوى</p>
+                    <p>• تجنب العقبات والهجمات</p>
+                    <p>• جمع صناديق المهارات والقدرات</p>
+                    <p>• هزيمة الزعيم في نهاية كل مستوى</p>
+                    
+                    <h3>❤️ النظام الصحي:</h3>
+                    <p>• السيارة تتحمل ضربات محدودة</p>
+                    <p>• اجمع صناديق الصحة لاستعادة الحياة</p>
+                    <p>• الدرع الواقي يحمي من ضربة واحدة</p>
+                </div>
+                <button class="btn btn-secondary" onclick="backToMenu()">العودة للقائمة</button>
+            </div>
+        </div>
+
+        <!-- منطقة اللعب الرئيسية -->
+        <div id="gameContainer" class="game-container">
+            <canvas id="gameCanvas" width="1200" height="600"></canvas>
+            
+            <!-- واجهة اللعبة HUD -->
+            <div class="hud">
+                <div class="hud-section">
+                    <div class="level-info">
+                        <span id="levelName">المستوى 1</span>
+                        <span id="distance">المسافة: 0م</span>
+                    </div>
+                </div>
+                
+                <div class="hud-section center">
+                    <div class="health-bar">
+                        <div class="health-fill" id="healthBar"></div>
+                        <span id="healthText">100/100</span>
+                    </div>
+                    <div class="shield-indicator" id="shieldIndicator">🛡️ درع</div>
+                </div>
+                
+                <div class="hud-section">
+                    <div class="score-info">
+                        <span>النقاط: <strong id="score">0</strong></span>
+                        <span>الأعداء: <strong id="enemyCount">0</strong></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- لوحة الأسلحة -->
+            <div class="weapons-panel">
+                <div class="weapon-slot" id="weapon1">
+                    <span class="weapon-icon">🔫</span>
+                    <span class="weapon-name">رشاش</span>
+                    <span class="ammo">∞</span>
+                </div>
+                <div class="weapon-slot active" id="weapon2">
+                    <span class="weapon-icon">⚡</span>
+                    <span class="weapon-name">ليزر</span>
+                    <span class="ammo" id="laserAmmo">0</span>
+                </div>
+                <div class="weapon-slot" id="weapon3">
+                    <span class="weapon-icon">🚀</span>
+                    <span class="weapon-name">صواريخ</span>
+                    <span class="ammo" id="missileAmmo">0</span>
+                </div>
+                <div class="weapon-slot" id="weapon4">
+                    <span class="weapon-icon">⚙️</span>
+                    <span class="weapon-name">تيربو</span>
+                    <span class="ammo" id="turboAmmo">0</span>
+                </div>
+            </div>
+
+            <!-- أزرار التحكم للهاتف -->
+            <div class="mobile-controls">
+                <button class="control-btn left" id="leftBtn">
+                    <span>←</span><br>قفز
+                </button>
+                <button class="control-btn right" id="rightBtn">
+                    تقدم<br><span>→</span>
+                </button>
+            </div>
+
+            <!-- شاشة الإيقاف -->
+            <div id="pauseMenu" class="pause-overlay">
+                <div class="pause-content">
+                    <h2>الإيقاف</h2>
+                    <button class="btn btn-primary" onclick="resumeGame()">استئناف اللعبة</button>
+                    <button class="btn btn-secondary" onclick="backToMenu()">العودة للقائمة</button>
+                </div>
+            </div>
+
+            <!-- شاشة انتهاء المستوى -->
+            <div id="levelEndScreen" class="end-screen">
+                <div class="end-content">
+                    <h2 id="endTitle">مبروك! 🎉</h2>
+                    <div class="end-stats">
+                        <p>النقاط: <strong id="finalScore">0</strong></p>
+                        <p>الوقت: <strong id="finalTime">0:00</strong></p>
+                        <p>الأعداء المدمرة: <strong id="finalEnemies">0</strong></p>
+                    </div>
+                    <div class="end-buttons">
+                        <button class="btn btn-primary" id="nextLevelBtn" onclick="nextLevel()">المستوى التالي</button>
+                        <button class="btn btn-secondary" onclick="backToMenu()">العودة للقائمة</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
